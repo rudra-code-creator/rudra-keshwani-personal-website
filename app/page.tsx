@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { EducationGraphic } from "@/components/EducationGraphic";
@@ -50,6 +51,7 @@ import { getFeaturedLinkedInPosts } from "./featured-linkedin-posts-data";
 import { popQuizQuestionCount } from "./pop-quiz-data";
 import { visitedCityCount, visitedCountryCount } from "./travel-data";
 import { formatPostDate, getAllPosts } from "@/lib/blog";
+import { getDocuments } from "@/lib/documents";
 import { getGithubContributionCalendar } from "@/lib/github-contributions";
 
 function SectionTitle({
@@ -123,6 +125,7 @@ function JobCard({ job, hoverIndex }: { job: (typeof experience)[number]; hoverI
 export default async function Home() {
   const latestPosts = getAllPosts().slice(0, 3);
   const featuredPosts = getFeaturedLinkedInPosts();
+  const documents = getDocuments();
   const githubCalendar = await getGithubContributionCalendar();
   const founderExperience = experience.filter((job) => job.org === "intelliGIS" || job.org === "unpaste.ai");
   const otherExperience = experience.filter((job) => job.org !== "intelliGIS" && job.org !== "unpaste.ai");
@@ -416,7 +419,9 @@ export default async function Home() {
             <p className="mt-3 text-body-sm text-mute">
               Different contexts call for different introductions. Preview a document inline, download it, or expand it for a closer look.
             </p>
-            <DocumentHub />
+            <Suspense fallback={<p className="mt-6 text-body-sm text-mute">Loading documents…</p>}>
+              <DocumentHub documents={documents} />
+            </Suspense>
           </div>
         </section>
 
