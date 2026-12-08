@@ -5,8 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandPaletteTrigger } from "@/components/CommandPalette";
+import { MusicPlayerBar } from "@/components/MusicPlayerBar";
 import { ThemeSwitcher, ThemeSwitcherProvider } from "@/components/ThemeSwitcher";
 import { contact, profile } from "@/app/content";
+import { siteMusic } from "@/app/music";
 import { isNavItemActive, siteNavItems } from "@/lib/nav";
 
 function MenuIcon({ className }: { className?: string }) {
@@ -196,7 +198,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
 
-      <div className="lg:pl-56">{children}</div>
+      <div className={["lg:pl-56", siteMusic.enabled ? "pb-16" : ""].filter(Boolean).join(" ")}>
+        {children}
+      </div>
+      <MusicPlayerBar />
     </div>
     </ThemeSwitcherProvider>
   );
