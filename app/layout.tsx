@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { CommandPaletteProvider } from "@/components/CommandPalette";
 import { EasterEggFX } from "@/components/EasterEggFX";
-import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { SiteShell } from "@/components/SiteShell";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { getAllPosts } from "@/lib/blog";
@@ -73,7 +73,7 @@ export default function RootLayout({
             <SiteShell>{children}</SiteShell>
             <EasterEggFX />
           </CommandPaletteProvider>
-          <SiteAnalytics />
+          <Analytics />
           <SpeedInsights />
         </ThemeProvider>
       </body>

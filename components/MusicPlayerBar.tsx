@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { siteMusic } from "@/app/music";
-import { isFramed } from "@/lib/is-framed";
-
 const DISMISS_KEY = "site-music-dismissed";
 const SCRIPT_SRC = "https://www.youtube.com/iframe_api";
 const YT_PLAYING = 1;
@@ -86,10 +84,8 @@ export function MusicPlayerBar() {
   const [status, setStatus] = useState<PlayerStatus>("loading");
   const [trackTitle, setTrackTitle] = useState<string>(siteMusic.title);
   const [coverSrc, setCoverSrc] = useState<string | null>(null);
-  const [framed, setFramed] = useState(false);
 
   useEffect(() => {
-    setFramed(isFramed());
     try {
       setDismissed(sessionStorage.getItem(DISMISS_KEY) === "1");
     } catch {
@@ -112,7 +108,7 @@ export function MusicPlayerBar() {
   }, []);
 
   useEffect(() => {
-    if (!siteMusic.enabled || dismissed || isFramed()) return;
+    if (!siteMusic.enabled || dismissed) return;
     let cancelled = false;
 
     const mount = async () => {
@@ -223,7 +219,7 @@ export function MusicPlayerBar() {
     }
   }, []);
 
-  if (!siteMusic.enabled || framed) return null;
+  if (!siteMusic.enabled) return null;
 
   if (dismissed) {
     return (

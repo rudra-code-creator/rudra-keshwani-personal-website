@@ -1,12 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { contact, profile } from "@/app/content";
 import type { GithubProfile } from "@/lib/github-profile";
-import { isFramed } from "@/lib/is-framed";
 
-const SITE_URL = "rudra-keshwani-personal-website.vercel.app";
+/** Snapshot of cursor.com/@rudra-code-creator (Dec 2026); the profile has no public API. */
+const CURSOR_STATS = {
+  agents: 457,
+  tokens: "540.9M",
+  longestAgent: "1.8h",
+  currentStreakDays: 19,
+};
+const CURSOR_ACTIVITY_DAYS = 7 * 6;
 const X_BIO = "The TIBER guy · Builder · Brisbane · Technology, Innovation, Business, Entrepreneurship, Research.";
 
 function displayUrl(href: string): string {
@@ -70,28 +76,51 @@ function Headshot({ size, className }: { size: number; className?: string }) {
   );
 }
 
-function WebsiteWidget() {
-  const [framed, setFramed] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    setFramed(isFramed());
-  }, []);
+function CursorWidget() {
+  const handle = handleFromUrl(contact.cursor);
+  const activityDays = Array.from({ length: CURSOR_ACTIVITY_DAYS }, (_, day) => day >= CURSOR_ACTIVITY_DAYS - CURSOR_STATS.currentStreakDays);
 
   return (
-    <WidgetWindow title={`${profile.displayName} ${profile.tagline}`} url={SITE_URL} href="/">
-      {framed === false ? (
-        <iframe
-          src="/"
-          title={`${profile.displayName}'s website, live preview`}
-          loading="lazy"
-          className="h-full w-full border-0 bg-canvas"
-        />
-      ) : (
-        <div className="flex h-full flex-col items-center justify-center gap-3 bg-canvas px-4 text-center">
-          <Headshot size={56} className="h-14 w-14 border border-hairline" />
-          <p className="text-body-sm text-on-dark">You&apos;re already here.</p>
+    <WidgetWindow title={`${handle} | Cursor`} url={contact.cursor.replace(/^https?:\/\//, "")} href={contact.cursor}>
+      <a
+        href={contact.cursor}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="focus-ring flex h-full flex-col bg-[#141414] text-left text-[#ededed]"
+      >
+        <div className="flex items-center gap-2 border-b border-[#262626] px-3 py-2">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
+            <path d="M12 2.5 20.5 7.25v9.5L12 21.5 3.5 16.75v-9.5Z" />
+            <path d="M3.5 7.25 12 12l8.5-4.75M12 12v9.5" />
+          </svg>
+          <span className="text-caption-sm font-semibold">Cursor</span>
         </div>
-      )}
+        <div className="flex items-center gap-3 px-4 pt-4">
+          <Headshot size={44} className="h-11 w-11 rounded-md" />
+          <div className="min-w-0">
+            <p className="truncate text-body-sm-strong text-white">{profile.displayName}</p>
+            <p className="truncate text-caption-sm text-[#8f8f8f]">{handle}</p>
+          </div>
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 px-4">
+          {[
+            ["Agents", String(CURSOR_STATS.agents)],
+            ["Tokens", CURSOR_STATS.tokens],
+            ["Longest agent", CURSOR_STATS.longestAgent],
+            ["Current streak", `${CURSOR_STATS.currentStreakDays}d`],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-caption-sm text-[#8f8f8f]">{label}</dt>
+              <dd className="text-body-sm-strong text-white">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-4 grid grid-flow-col grid-rows-7 justify-start gap-1 px-4" aria-hidden="true">
+          {activityDays.map((active, day) => (
+            <span key={day} className={`h-2 w-2 rounded-full ${active ? "bg-[#f54e00]" : "bg-[#2a2a2a]"}`} />
+          ))}
+        </div>
+      </a>
     </WidgetWindow>
   );
 }
@@ -213,7 +242,7 @@ function XWidget() {
 export function WidgetsSection({ githubProfile }: { githubProfile: GithubProfile | null }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <WebsiteWidget />
+      <CursorWidget />
       <LinkedInWidget />
       <GithubWidget githubProfile={githubProfile} />
       <XWidget />

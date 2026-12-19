@@ -15,7 +15,6 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { contact } from "@/app/content";
 import { requestSectionExpand } from "@/components/CollapsibleSection";
-import { isFramed } from "@/lib/is-framed";
 import { siteNavItems } from "@/lib/nav";
 import { cycleTheme, getTheme } from "@/lib/themes";
 import { dispatchEasterEgg } from "@/lib/easter-eggs";
@@ -480,7 +479,6 @@ export function CommandPaletteProvider({
   }, []);
 
   useEffect(() => {
-    if (isFramed()) return;
     try {
       if (sessionStorage.getItem(SESSION_INTRO_KEY)) return;
       sessionStorage.setItem(SESSION_INTRO_KEY, "1");
