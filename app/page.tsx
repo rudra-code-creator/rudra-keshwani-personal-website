@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { CollapseToggle, CollapsibleContent, CollapsibleSection } from "@/components/CollapsibleSection";
 import { EducationGraphic } from "@/components/EducationGraphic";
 import { EducationStockImage } from "@/components/EducationStockImage";
 import { DocumentHub } from "@/components/DocumentHub";
@@ -30,8 +31,10 @@ import {
   SparklesIcon,
   UserIcon,
   UsersIcon,
+  WidgetsIcon,
 } from "@/components/SectionIcons";
 import { VisitedCountriesMap } from "@/components/VisitedCountriesMap";
+import { WidgetsSection } from "@/components/WidgetsSection";
 import {
   aboutParagraphs,
   contact,
@@ -53,6 +56,7 @@ import { visitedCityCount, visitedCountryCount } from "./travel-data";
 import { formatPostDate, getAllPosts } from "@/lib/blog";
 import { getDocuments } from "@/lib/documents";
 import { getGithubContributionCalendar } from "@/lib/github-contributions";
+import { getGithubProfile } from "@/lib/github-profile";
 
 function SectionTitle({
   id,
@@ -71,6 +75,7 @@ function SectionTitle({
         </span>
       ) : null}
       <span>{children}</span>
+      <CollapseToggle label={typeof children === "string" ? children : "section"} />
     </h2>
   );
 }
@@ -126,7 +131,10 @@ export default async function Home() {
   const latestPosts = getAllPosts().slice(0, 3);
   const featuredPosts = getFeaturedLinkedInPosts();
   const documents = getDocuments();
-  const githubCalendar = await getGithubContributionCalendar();
+  const [githubCalendar, githubProfile] = await Promise.all([
+    getGithubContributionCalendar(),
+    getGithubProfile(),
+  ]);
   const founderExperience = experience.filter((job) => job.org === "intelliGIS" || job.org === "unpaste.ai");
   const otherExperience = experience.filter((job) => job.org !== "intelliGIS" && job.org !== "unpaste.ai");
 
@@ -138,14 +146,16 @@ export default async function Home() {
           <HeroBanner />
 
           <div className="relative z-10 mx-auto grid max-w-content gap-12 px-gutter pb-4 pt-8 lg:grid-cols-2 lg:gap-16 lg:pb-section lg:pt-10">
-            <div
+            <CollapsibleSection
+              as="div"
               id="about"
-              aria-labelledby="about-heading"
+              labelledBy="about-heading"
               className="min-w-0 rounded-lg border border-hairline bg-surface p-6 lg:p-8"
             >
               <SectionTitle id="about-heading" icon={<UserIcon width={18} height={18} />}>
                 About
               </SectionTitle>
+              <CollapsibleContent>
               <HoverImagePreview images={aboutParagraphs.map((paragraph) => paragraph.image)}>
                 <ExpandableList
                   className="mt-6 space-y-2 text-body-md text-body"
@@ -160,16 +170,19 @@ export default async function Home() {
                   ))}
                 />
               </HoverImagePreview>
-            </div>
+              </CollapsibleContent>
+            </CollapsibleSection>
 
-            <div
+            <CollapsibleSection
+              as="div"
               id="tiber"
-              aria-labelledby="tiber-heading"
+              labelledBy="tiber-heading"
               className="min-w-0 rounded-lg border border-hairline bg-surface-elevated p-6 lg:p-8"
             >
               <SectionTitle id="tiber-heading" icon={<CompassIcon width={18} height={18} />}>
                 TIBER framework
               </SectionTitle>
+              <CollapsibleContent>
               <HoverImagePreview images={tiberPillars.map((pillar) => pillar.image)}>
                 <ExpandableList
                   as="ul"
@@ -189,7 +202,8 @@ export default async function Home() {
                   ))}
                 />
               </HoverImagePreview>
-            </div>
+              </CollapsibleContent>
+            </CollapsibleSection>
           </div>
 
           <div className="mx-auto max-w-content px-gutter pb-4 lg:pb-section">
@@ -260,11 +274,23 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="experience" aria-labelledby="exp-heading" className="section-y">
+        <CollapsibleSection id="widgets" labelledBy="widgets-heading" className="section-y">
+          <div className="mx-auto max-w-content px-gutter">
+            <SectionTitle id="widgets-heading" icon={<WidgetsIcon width={18} height={18} />}>
+              Widgets
+            </SectionTitle>
+            <CollapsibleContent className="mt-8">
+              <WidgetsSection githubProfile={githubProfile} />
+            </CollapsibleContent>
+          </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection id="experience" labelledBy="exp-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter">
             <SectionTitle id="exp-heading" icon={<BriefcaseIcon width={18} height={18} />}>
               Experience
             </SectionTitle>
+            <CollapsibleContent>
             <HoverImagePreview images={[...founderExperience, ...otherExperience].map((job) => job.image)}>
               <div className="mt-8">
                 <SubHeading icon={<RocketIcon width={16} height={16} />}>Founder roles</SubHeading>
@@ -288,19 +314,21 @@ export default async function Home() {
                 ))}
               </div>
             </HoverImagePreview>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="education" aria-labelledby="edu-heading" className="section-y">
+        <CollapsibleSection id="education" labelledBy="edu-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter">
             <div className="grid gap-8 lg:grid-cols-[20%_minmax(0,1fr)_30%] lg:items-stretch lg:gap-[5px]">
-              <div className="relative z-0 hidden h-full overflow-hidden lg:block">
+              <CollapsibleContent className="relative z-0 hidden h-full overflow-hidden lg:block">
                 <EducationGraphic />
-              </div>
-              <div className="relative z-10 min-w-0 rounded-lg border border-hairline bg-surface p-6 lg:p-8">
+              </CollapsibleContent>
+              <div className="relative z-10 min-w-0 rounded-lg border border-hairline bg-surface p-6 lg:col-start-2 lg:p-8">
                 <SectionTitle id="edu-heading" icon={<GraduationIcon width={18} height={18} />}>
                   Education & certifications
                 </SectionTitle>
+                <CollapsibleContent>
                 <HoverImagePreview images={education.map((ed) => ed.image)}>
                   <ul className="mt-8 space-y-6">
                     {education.map((ed, i) => (
@@ -334,19 +362,21 @@ export default async function Home() {
                     ))}
                   </ul>
                 </HoverImagePreview>
+                </CollapsibleContent>
               </div>
-              <div className="relative z-0 hidden h-full min-w-0 overflow-hidden lg:block">
+              <CollapsibleContent className="relative z-0 hidden h-full min-w-0 overflow-hidden lg:block">
                 <EducationStockImage />
-              </div>
+              </CollapsibleContent>
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="skills" aria-labelledby="skills-heading" className="section-y">
+        <CollapsibleSection id="skills" labelledBy="skills-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter">
             <SectionTitle id="skills-heading" icon={<SparklesIcon width={18} height={18} />}>
               Top skills
             </SectionTitle>
+            <CollapsibleContent>
             <p className="mt-8 max-w-3xl text-body-lg text-body">{topSkills}</p>
             <p className="mt-6 text-body-md text-mute">
               Full skills list (44+) on{" "}
@@ -360,26 +390,30 @@ export default async function Home() {
               </a>
               .
             </p>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="projects" aria-labelledby="projects-heading" className="section-y">
+        <CollapsibleSection id="projects" labelledBy="projects-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface-elevated p-6 lg:p-8">
             <SectionTitle id="projects-heading" icon={<ProjectsIcon width={18} height={18} />}>
               Projects I&apos;ve built
             </SectionTitle>
+            <CollapsibleContent>
             <p className="mt-4 max-w-2xl text-body-md text-body">
               Selected builds — explore the grid, open a live site, or dig into the code.
             </p>
             <FeaturedProjectsBento />
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="github" aria-labelledby="github-heading" className="section-y">
+        <CollapsibleSection id="github" labelledBy="github-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface p-6 lg:p-8">
             <SectionTitle id="github-heading" icon={<GithubIcon width={18} height={18} />}>
               GitHub contributions
             </SectionTitle>
+            <CollapsibleContent>
             <p className="mt-4 max-w-2xl text-body-md text-body">
               The green tiles — last year of commits, PRs, and reviews on{" "}
               <a
@@ -408,26 +442,29 @@ export default async function Home() {
                 instead.
               </p>
             )}
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="resume" aria-labelledby="resume-heading" className="section-y">
+        <CollapsibleSection id="resume" labelledBy="resume-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface p-6 lg:p-8">
             <SectionTitle id="resume-heading" icon={<DocumentIcon width={18} height={18} />}>
               Document hub
             </SectionTitle>
+            <CollapsibleContent>
             <p className="mt-3 text-body-sm text-mute">
               Different contexts call for different introductions. Preview a document inline, download it, or expand it for a closer look.
             </p>
             <Suspense fallback={<p className="mt-6 text-body-sm text-mute">Loading documents…</p>}>
               <DocumentHub documents={documents} />
             </Suspense>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section
+        <CollapsibleSection
           id="featured-posts"
-          aria-labelledby="featured-posts-heading"
+          labelledBy="featured-posts-heading"
           className="section-y"
         >
           <div className="w-full px-gutter">
@@ -445,6 +482,7 @@ export default async function Home() {
                   View profile
                 </a>
               </div>
+              <CollapsibleContent>
               <p className="mt-4 max-w-2xl text-body-md text-body">
                 A few posts I&apos;m proud of — building, TIBER, and the founder path.
               </p>
@@ -456,13 +494,14 @@ export default async function Home() {
                   Featured posts will appear here once embed links are added.
                 </p>
               )}
+              </CollapsibleContent>
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section
+        <CollapsibleSection
           id="life-checklist"
-          aria-labelledby="life-heading"
+          labelledBy="life-heading"
           className="section-y"
         >
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface p-6 lg:p-8">
@@ -474,6 +513,7 @@ export default async function Home() {
                 See full checklist
               </Link>
             </div>
+            <CollapsibleContent>
             <p className="mt-4 text-body-md text-body">
               What I&apos;ve checked off so far — school, building, and the early founder path. On
               the full page you can browse my list and complete your own on{" "}
@@ -491,12 +531,13 @@ export default async function Home() {
               {lifeChecklistDoneCount} of {lifeChecklistTotalCount} checked · {lifeChecklistRemainingCount}{" "}
               still to go · full list + Neal.fun embed on the dedicated page.
             </p>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section
+        <CollapsibleSection
           id="pop-quiz"
-          aria-labelledby="quiz-heading"
+          labelledBy="quiz-heading"
           className="section-y"
         >
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface-elevated p-6 lg:p-8">
@@ -508,6 +549,7 @@ export default async function Home() {
                 Take the quiz →
               </Link>
             </div>
+            <CollapsibleContent>
             <p className="mt-4 max-w-2xl text-body-md text-body">
               Think you know the TIBER guy? {popQuizQuestionCount} questions, streak bonuses, light
               roasts for wrong answers, and a tier ranking at the end — from &ldquo;Who even are
@@ -516,12 +558,13 @@ export default async function Home() {
             <p className="mt-6 text-caption-md text-mute">
               No timer. No account. Just vibes.
             </p>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section
+        <CollapsibleSection
           id="blog"
-          aria-labelledby="blog-heading"
+          labelledBy="blog-heading"
           className="section-y"
         >
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface p-6 lg:p-8">
@@ -533,6 +576,7 @@ export default async function Home() {
                 All posts →
               </Link>
             </div>
+            <CollapsibleContent>
             <p className="mt-4 max-w-2xl text-body-md text-body">
               Blog posts about my journey and learnings. These are some of my recent posts:
             </p>
@@ -557,14 +601,16 @@ export default async function Home() {
             ) : (
               <p className="mt-6 text-caption-md text-mute">No posts yet — check back soon.</p>
             )}
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="connect" aria-labelledby="connect-heading" className="section-y">
+        <CollapsibleSection id="connect" labelledBy="connect-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline-strong bg-surface-elevated p-8 lg:p-10">
             <SectionTitle id="connect-heading" icon={<MailIcon width={18} height={18} />}>
               Contact
             </SectionTitle>
+            <CollapsibleContent>
             <p className="mt-6 text-body-lg text-body">{contact.closing}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href={`mailto:${contact.email}`} className="focus-ring btn-primary">
@@ -620,14 +666,16 @@ export default async function Home() {
               </a>
             </div>
             <p className="mt-8 text-caption-md text-mute">{contact.email}</p>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="travel" aria-labelledby="travel-heading" className="section-y">
+        <CollapsibleSection id="travel" labelledBy="travel-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface p-6 lg:p-8">
             <SectionTitle id="travel-heading" icon={<GlobeIcon width={18} height={18} />}>
               Places I&apos;ve been
             </SectionTitle>
+            <CollapsibleContent>
             <p className="mt-4 max-w-2xl text-body-md text-body">
               {visitedCountryCount} countries and {visitedCityCount} cities so far — dark blue where
               I&apos;ve lived, blue where I&apos;ve explored, light blue for airport layovers, white
@@ -636,14 +684,16 @@ export default async function Home() {
             <div className="mt-8">
               <VisitedCountriesMap />
             </div>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
 
-        <section id="infrastructure" aria-labelledby="infrastructure-heading" className="section-y">
+        <CollapsibleSection id="infrastructure" labelledBy="infrastructure-heading" className="section-y">
           <div className="mx-auto max-w-content px-gutter rounded-lg border border-hairline bg-surface-elevated p-6 lg:p-8">
             <SectionTitle id="infrastructure-heading" icon={<CraneIcon width={18} height={18} />}>
               Infrastructure I&apos;m excited about
             </SectionTitle>
+            <CollapsibleContent>
             <p className="mt-4 max-w-2xl text-body-md text-body">
               Megaprojects reshaping how Asia moves people, goods and power — canals, railways, ports,
               airports, dams and whole new cities I keep reading about.
@@ -651,8 +701,9 @@ export default async function Home() {
             <div className="mt-8">
               <InfrastructureMap />
             </div>
+            </CollapsibleContent>
           </div>
-        </section>
+        </CollapsibleSection>
       </main>
 
       <footer className="relative border-t border-hairline bg-surface">

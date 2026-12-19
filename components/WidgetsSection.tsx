@@ -1,0 +1,222 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState, type ReactNode } from "react";
+import { contact, profile } from "@/app/content";
+import type { GithubProfile } from "@/lib/github-profile";
+import { isFramed } from "@/lib/is-framed";
+
+const SITE_URL = "rudra-keshwani-personal-website.vercel.app";
+const X_BIO = "The TIBER guy · Builder · Brisbane · Technology, Innovation, Business, Entrepreneurship, Research.";
+
+function displayUrl(href: string): string {
+  return href.replace(/^https?:\/\/(www\.)?/, "www.").replace(/\/$/, "");
+}
+
+function handleFromUrl(href: string): string {
+  return href.replace(/\/$/, "").split("/").pop() ?? "";
+}
+
+function ExternalIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5">
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+  );
+}
+
+function WidgetWindow({
+  title,
+  url,
+  href,
+  children,
+}: {
+  title: string;
+  url: string;
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface-elevated shadow-[0_10px_30px_rgb(var(--color-canvas)/0.35)]">
+      <header className="flex items-start justify-between gap-2 border-b border-hairline px-3 py-2">
+        <div className="min-w-0">
+          <p className="truncate text-caption-sm text-on-dark-mute">Title: {title}</p>
+          <p className="truncate text-caption-sm text-on-dark">{url}</p>
+        </div>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${title} in a new tab`}
+          className="focus-ring inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-on-dark-mute hover:bg-surface-card hover:text-on-dark"
+        >
+          <ExternalIcon />
+        </a>
+      </header>
+      <div className="relative h-80 overflow-hidden">{children}</div>
+    </article>
+  );
+}
+
+function Headshot({ size, className }: { size: number; className?: string }) {
+  return (
+    <Image
+      src={profile.headshotSrc}
+      alt=""
+      width={size}
+      height={size}
+      className={["rounded-full object-cover", className].filter(Boolean).join(" ")}
+    />
+  );
+}
+
+function WebsiteWidget() {
+  const [framed, setFramed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setFramed(isFramed());
+  }, []);
+
+  return (
+    <WidgetWindow title={`${profile.displayName} ${profile.tagline}`} url={SITE_URL} href="/">
+      {framed === false ? (
+        <iframe
+          src="/"
+          title={`${profile.displayName}'s website, live preview`}
+          loading="lazy"
+          className="h-full w-full border-0 bg-canvas"
+        />
+      ) : (
+        <div className="flex h-full flex-col items-center justify-center gap-3 bg-canvas px-4 text-center">
+          <Headshot size={56} className="h-14 w-14 border border-hairline" />
+          <p className="text-body-sm text-on-dark">You&apos;re already here.</p>
+        </div>
+      )}
+    </WidgetWindow>
+  );
+}
+
+function LinkedInWidget() {
+  return (
+    <WidgetWindow title="Profile | LinkedIn" url={displayUrl(contact.linkedin)} href={contact.linkedin}>
+      <a
+        href={contact.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="focus-ring flex h-full flex-col bg-[#1b1f23] text-left text-[#e9e9e9]"
+      >
+        <div className="flex items-center gap-2 px-3 py-2">
+          <Headshot size={24} className="h-6 w-6" />
+          <span className="flex-1 rounded-sm bg-[#38434f] px-2 py-1 text-caption-sm text-[#b0b7bf]">Search</span>
+        </div>
+        <div className="relative h-16 shrink-0 bg-[#38434f]">
+          <Image src={profile.heroCoverDarkSrc} alt="" fill sizes="320px" className="object-cover opacity-80" />
+        </div>
+        <div className="px-4">
+          <Headshot size={72} className="relative -mt-9 h-[4.5rem] w-[4.5rem] border-4 border-[#1b1f23]" />
+          <p className="mt-2 text-body-sm-strong text-white">
+            {profile.displayName} {profile.tagline}
+          </p>
+          <p className="mt-1 line-clamp-3 text-caption-sm text-[#d0d4d8]">{profile.headline}</p>
+          <p className="mt-2 text-caption-sm text-[#a8b0b8]">
+            {profile.location} · <span className="text-[#71b7fb]">{profile.connections} connections</span>
+          </p>
+          <span className="mt-3 inline-flex rounded-full bg-[#71b7fb] px-4 py-1 text-caption-sm font-semibold text-[#1b1f23]">
+            View profile
+          </span>
+        </div>
+      </a>
+    </WidgetWindow>
+  );
+}
+
+function GithubWidget({ githubProfile }: { githubProfile: GithubProfile | null }) {
+  const login = githubProfile?.login ?? handleFromUrl(contact.github);
+  const name = githubProfile?.name ?? profile.displayName;
+
+  return (
+    <WidgetWindow title={`${login} (${name})`} url={displayUrl(contact.github)} href={contact.github}>
+      <a
+        href={contact.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="focus-ring flex h-full flex-col bg-[#0d1117] text-left text-[#e6edf3]"
+      >
+        <div className="flex items-center gap-2 border-b border-[#30363d] px-3 py-2">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+          </svg>
+          <span className="truncate text-caption-md font-semibold">{login}</span>
+        </div>
+        <div className="border-b border-[#30363d] px-3">
+          <span className="inline-block border-b-2 border-[#f78166] py-2 text-caption-sm font-semibold">Overview</span>
+        </div>
+        <div className="flex items-center gap-3 px-4 pt-4">
+          <Headshot size={56} className="h-14 w-14 border border-[#30363d]" />
+          <div className="min-w-0">
+            <p className="truncate text-body-sm-strong text-white">{name}</p>
+            <p className="truncate text-caption-sm text-[#8d96a0]">
+              {login} · {profile.pronouns.toLowerCase()}
+            </p>
+          </div>
+        </div>
+        {githubProfile?.bio ? (
+          <p className="mt-3 line-clamp-4 px-4 text-caption-sm text-[#e6edf3]">{githubProfile.bio}</p>
+        ) : null}
+        {githubProfile ? (
+          <p className="mt-3 px-4 text-caption-sm text-[#8d96a0]">
+            <span className="font-semibold text-[#e6edf3]">{githubProfile.followers}</span> followers ·{" "}
+            <span className="font-semibold text-[#e6edf3]">{githubProfile.following}</span> following ·{" "}
+            <span className="font-semibold text-[#e6edf3]">{githubProfile.publicRepos}</span> repos
+          </p>
+        ) : null}
+        <span className="mx-4 mt-4 inline-flex justify-center rounded-md border border-[#30363d] bg-[#21262d] py-1 text-caption-sm font-semibold">
+          Follow
+        </span>
+      </a>
+    </WidgetWindow>
+  );
+}
+
+function XWidget() {
+  const handle = handleFromUrl(contact.twitter);
+
+  return (
+    <WidgetWindow title={`${profile.displayName} (@${handle}) / X`} url={displayUrl(contact.twitter)} href={contact.twitter}>
+      <a
+        href={contact.twitter}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="focus-ring flex h-full flex-col bg-black text-left text-[#e7e9ea]"
+      >
+        <div className="relative h-20 shrink-0 bg-[#333639]">
+          <Image src={profile.heroBackdropSrc} alt="" fill sizes="320px" className="object-cover" />
+        </div>
+        <div className="flex items-end justify-between px-4">
+          <Headshot size={64} className="relative -mt-8 h-16 w-16 border-4 border-black" />
+          <span className="mt-2 rounded-full bg-[#eff3f4] px-4 py-1 text-caption-sm font-bold text-black">Follow</span>
+        </div>
+        <div className="px-4">
+          <p className="mt-2 text-body-sm-strong text-white">{profile.displayName}</p>
+          <p className="text-caption-sm text-[#71767b]">@{handle}</p>
+          <p className="mt-2 line-clamp-3 text-caption-sm">{X_BIO}</p>
+          <p className="mt-2 text-caption-sm text-[#71767b]">{profile.location}</p>
+        </div>
+        <div className="mt-auto flex border-t border-[#2f3336] px-4">
+          <span className="border-b-4 border-[#1d9bf0] py-2 text-caption-sm font-bold text-white">Posts</span>
+        </div>
+      </a>
+    </WidgetWindow>
+  );
+}
+
+export function WidgetsSection({ githubProfile }: { githubProfile: GithubProfile | null }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <WebsiteWidget />
+      <LinkedInWidget />
+      <GithubWidget githubProfile={githubProfile} />
+      <XWidget />
+    </div>
+  );
+}

@@ -169,6 +169,17 @@ export function ProjectsIcon(props: IconProps) {
   );
 }
 
+export function WidgetsIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 8h18" />
+      <path d="M6 6h.01M8.5 6h.01" />
+      <path d="M12 8v12" />
+    </svg>
+  );
+}
+
 export function CraneIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>

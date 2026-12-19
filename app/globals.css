@@ -42,6 +42,9 @@ body {
   .section-y {
     @apply py-3 md:py-4 lg:py-section;
   }
+  .section-y[data-collapsed] {
+    @apply py-2 md:py-2 lg:py-3;
+  }
 }
 
 /* Omarchy-style brand CTA — frost pill, near-black label */
