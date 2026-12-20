@@ -2,7 +2,7 @@ export const siteNavItems = [
   { label: "Profile", href: "/#profile" },
   { label: "About", href: "/#about" },
   { label: "TIBER", href: "/#tiber" },
-  { label: "Widgets", href: "/#widgets" },
+  { label: "Profiles", href: "/#profiles" },
   { label: "Experience", href: "/#experience" },
   { label: "Education", href: "/#education" },
   { label: "Skills", href: "/#skills" },

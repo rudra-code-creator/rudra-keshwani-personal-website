@@ -280,7 +280,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <SectionCard id="widgets" title="Widgets" icon={<WidgetsIcon {...iconSize} />}>
+        <SectionCard id="profiles" title="Featured online profiles" icon={<WidgetsIcon {...iconSize} />}>
           <WidgetsSection githubProfile={githubProfile} />
         </SectionCard>
 
