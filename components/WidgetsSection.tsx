@@ -239,13 +239,63 @@ function XWidget() {
   );
 }
 
+const FEATURED_WIN = {
+  title: "3rd place — 10th China (Shenzhen) Innovation and Entrepreneurship International Competition (Australia Division)",
+  meta: "Shortlisted competitor · Marine Economy track · Sydney · Sep 2026",
+  summary:
+    "One of 21 Australia Division finalists selected from nearly 500 applications. I pitched intelliGIS Marine — AI-powered maritime and port intelligence — and placed 3rd in the Marine Economy track at the Sydney finals.",
+  images: [
+    { src: "/images/wins/shenzhen-competition-experience.png", width: 774, height: 613, alt: "LinkedIn experience entry for the 3rd place finish at the 10th China (Shenzhen) competition" },
+    { src: "/images/wins/shenzhen-competition-certification.png", width: 780, height: 344, alt: "LinkedIn certification for the 3rd place finish, issued Sep 2026" },
+  ],
+  linkedin: "https://www.linkedin.com/in/rudra-keshwani/",
+};
+
+function FeaturedWin() {
+  return (
+    <article className="mt-6 rounded-lg border border-hairline bg-surface-elevated p-5 lg:p-6">
+      <p className="text-caption-sm font-semibold uppercase tracking-wider text-accent-blue">Featured win</p>
+      <h3 className="mt-2 text-heading-sm text-on-dark">
+        <span aria-hidden="true">🥉 </span>
+        {FEATURED_WIN.title}
+      </h3>
+      <p className="mt-1 text-caption-md text-mute">{FEATURED_WIN.meta}</p>
+      <p className="mt-3 max-w-3xl text-body-sm text-body">{FEATURED_WIN.summary}</p>
+      <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
+        {FEATURED_WIN.images.map((image) => (
+          <Image
+            key={image.src}
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="h-auto w-full rounded-md border border-hairline"
+          />
+        ))}
+      </div>
+      <a
+        href={FEATURED_WIN.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="link-inline mt-4 inline-block text-caption-md"
+      >
+        See my LinkedIn page for more details →
+      </a>
+    </article>
+  );
+}
+
 export function WidgetsSection({ githubProfile }: { githubProfile: GithubProfile | null }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <CursorWidget />
-      <LinkedInWidget />
-      <GithubWidget githubProfile={githubProfile} />
-      <XWidget />
-    </div>
+    <>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <CursorWidget />
+        <LinkedInWidget />
+        <GithubWidget githubProfile={githubProfile} />
+        <XWidget />
+      </div>
+      <FeaturedWin />
+    </>
   );
 }
