@@ -14,6 +14,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { contact } from "@/app/content";
+import { requestSectionExpand } from "@/components/CollapsibleSection";
 import { siteNavItems } from "@/lib/nav";
 import { cycleTheme, getTheme } from "@/lib/themes";
 import { dispatchEasterEgg } from "@/lib/easter-eggs";
@@ -90,6 +91,7 @@ function CommandPaletteDialog({
         window.open(href, "_blank", "noopener,noreferrer");
         return;
       }
+      requestSectionExpand(href);
       router.push(href);
     },
     [onClose, router],

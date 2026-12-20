@@ -1,7 +1,10 @@
-export const siteNavItems = [
+import { isSectionVisible } from "@/app/section-visibility";
+
+const allNavItems = [
   { label: "Profile", href: "/#profile" },
   { label: "About", href: "/#about" },
   { label: "TIBER", href: "/#tiber" },
+  { label: "Profiles & wins", href: "/#profiles" },
   { label: "Experience", href: "/#experience" },
   { label: "Education", href: "/#education" },
   { label: "Skills", href: "/#skills" },
@@ -18,7 +21,11 @@ export const siteNavItems = [
   { label: "Infrastructure", href: "/#infrastructure" },
 ] as const;
 
-export type SiteNavItem = (typeof siteNavItems)[number];
+export type SiteNavItem = (typeof allNavItems)[number];
+
+export const siteNavItems: readonly SiteNavItem[] = allNavItems.filter(
+  (item) => !item.href.startsWith("/#") || isSectionVisible(item.href.slice(2)),
+);
 
 export function isNavItemActive(pathname: string, href: string): boolean {
   if (href === "/blog") {

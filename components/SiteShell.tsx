@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -54,30 +54,144 @@ function SidebarIdentity({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Nav links to standalone pages that also have a teaser section on the homepage. */
+const homeSectionForPage: Record<string, string> = {
+  "/life-checklist": "life-checklist",
+  "/pop-quiz": "pop-quiz",
+  "/blog": "blog",
+};
+
+function homeSectionId(href: string): string | undefined {
+  return href.startsWith("/#") ? href.slice(2) : homeSectionForPage[href];
+}
+
+/** Nav href for the homepage section nearest the top of the viewport. */
+function sectionNearTop(): string | null {
+  const threshold = window.innerHeight * 0.3;
+  let current: string | null = null;
+  for (const item of siteNavItems) {
+    const id = homeSectionId(item.href);
+    const element = id ? document.getElementById(id) : null;
+    if (element && element.getBoundingClientRect().top <= threshold) current = item.href;
+  }
+  return current ?? siteNavItems[0]?.href ?? null;
+}
+
+/** Nav href for the innermost homepage section containing `target`, if any. */
+function sectionContaining(target: Element | null, hrefById: Map<string, string>): string | null {
+  for (let element = target; element; element = element.parentElement) {
+    const href = element.id ? hrefById.get(element.id) : undefined;
+    if (href) return href;
+  }
+  return null;
+}
+
+/**
+ * Homepage section the visitor is looking at: the one under the mouse cursor, or on touch
+ * devices (no hover) the one nearest the top of the viewport.
+ */
+function useSectionInView(enabled: boolean): string | null {
+  const [href, setHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const hrefById = new Map<string, string>();
+    for (const item of siteNavItems) {
+      const id = homeSectionId(item.href);
+      if (id) hrefById.set(id, item.href);
+    }
+
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    let pointer: { x: number; y: number } | null = null;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      if (!canHover) {
+        setHref(sectionNearTop());
+        return;
+      }
+      const hovered = pointer ? sectionContaining(document.elementFromPoint(pointer.x, pointer.y), hrefById) : null;
+      if (hovered) setHref(hovered);
+      else if (!pointer) setHref(sectionNearTop());
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      pointer = { x: event.clientX, y: event.clientY };
+      schedule();
+    };
+
+    update();
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [enabled]);
+
+  return enabled ? href : null;
+}
+
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const sectionInView = useSectionInView(pathname === "/");
+  const hereHref =
+    pathname === "/" ? sectionInView : siteNavItems.find((item) => isNavItemActive(pathname, item.href))?.href ?? null;
+  const linkRefs = useRef(new Map<string, HTMLAnchorElement>());
+  const [markerTop, setMarkerTop] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const link = hereHref ? linkRefs.current.get(hereHref) : undefined;
+    setMarkerTop(link ? link.offsetTop + link.offsetHeight / 2 : null);
+  }, [hereHref]);
 
   return (
-    <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4" aria-label="Primary">
+    <nav className="relative flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4" aria-label="Primary">
+      <p className="mb-2 px-3 text-caption-sm text-mute">
+        <span aria-hidden="true">😀</span> = You are here
+      </p>
       {siteNavItems.map(({ href, label }) => {
         const active = isNavItemActive(pathname, href);
+        const here = href === hereHref;
         return (
           <Link
             key={href}
             href={href}
+            ref={(element) => {
+              if (element) linkRefs.current.set(href, element);
+              else linkRefs.current.delete(href);
+            }}
             onClick={onNavigate}
             className={[
-              "focus-ring rounded-md px-3 py-2 text-body-sm-strong transition-colors",
+              "focus-ring rounded-md py-2 pl-3 pr-9 text-body-sm-strong transition-colors",
               active
                 ? "bg-surface-card text-on-dark"
-                : "text-on-dark-mute hover:bg-surface-card/60 hover:text-on-dark",
+                : here
+                  ? "text-on-dark hover:bg-surface-card/60"
+                  : "text-on-dark-mute hover:bg-surface-card/60 hover:text-on-dark",
             ].join(" ")}
-            aria-current={active ? "page" : undefined}
+            aria-current={active ? "page" : here ? "location" : undefined}
           >
             {label}
           </Link>
         );
       })}
+      {markerTop !== null ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-5 top-0 text-base leading-none motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+          style={{ transform: `translateY(calc(${markerTop}px - 50%))` }}
+        >
+          😀
+        </span>
+      ) : null}
     </nav>
   );
 }

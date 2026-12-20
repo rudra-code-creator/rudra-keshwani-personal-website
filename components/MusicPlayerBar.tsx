@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { siteMusic } from "@/app/music";
-
 const DISMISS_KEY = "site-music-dismissed";
 const SCRIPT_SRC = "https://www.youtube.com/iframe_api";
 const YT_PLAYING = 1;
@@ -84,6 +83,7 @@ export function MusicPlayerBar() {
   const [playing, setPlaying] = useState(false);
   const [status, setStatus] = useState<PlayerStatus>("loading");
   const [trackTitle, setTrackTitle] = useState<string>(siteMusic.title);
+  const [coverSrc, setCoverSrc] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -93,11 +93,15 @@ export function MusicPlayerBar() {
     }
   }, []);
 
-  const refreshTitle = useCallback((player: YT.Player) => {
+  const refreshTrack = useCallback((player: YT.Player) => {
     try {
       const data = player.getVideoData();
       const next = data.title?.trim();
       if (next) setTrackTitle(next);
+      const videoId = data.video_id?.trim();
+      if (videoId) {
+        setCoverSrc(`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`);
+      }
     } catch {
       /* ignore until cued */
     }
@@ -131,12 +135,12 @@ export function MusicPlayerBar() {
             onReady: (event) => {
               if (cancelled) return;
               setStatus("ready");
-              refreshTitle(event.target);
+              refreshTrack(event.target);
             },
             onStateChange: (event) => {
               if (cancelled) return;
               setPlaying(event.data === YT_PLAYING);
-              refreshTitle(event.target);
+              refreshTrack(event.target);
             },
             onError: () => {
               if (cancelled) return;
@@ -160,7 +164,7 @@ export function MusicPlayerBar() {
       }
       playerRef.current = null;
     };
-  }, [dismissed, refreshTitle]);
+  }, [dismissed, refreshTrack]);
 
   const dismiss = useCallback(() => {
     try {
@@ -272,6 +276,23 @@ export function MusicPlayerBar() {
       ) : null}
 
       <div className="flex items-center gap-2 px-gutter py-2.5 sm:gap-3">
+        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-md border border-hairline bg-canvas sm:h-12 sm:w-12">
+          {coverSrc ? (
+            <img
+              src={coverSrc}
+              alt=""
+              width={48}
+              height={48}
+              className="h-full w-full object-cover"
+              decoding="async"
+            />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-on-dark-mute">
+              <MusicIcon />
+            </span>
+          )}
+        </div>
+
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"

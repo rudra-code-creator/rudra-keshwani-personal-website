@@ -34,6 +34,7 @@ const accentStyles: Record<
 };
 
 const graphicEntries = [
+  { shortName: "Shenzhen Comp. 🥉", year: "2026", accent: "yellow" as const },
   { shortName: "HKUST + Sino Group", year: "2026", accent: "blue" as const },
   { shortName: "QUT", year: "2026–29", accent: "red" as const },
   { shortName: "Y Combinator", year: "2026", accent: "yellow" as const },
