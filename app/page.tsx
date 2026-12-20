@@ -51,6 +51,7 @@ import {
   lifeChecklistTotalCount,
 } from "./life-checklist-data";
 import { getFeaturedLinkedInPosts } from "./featured-linkedin-posts-data";
+import { sectionVisibility, type SectionId } from "./section-visibility";
 import { popQuizQuestionCount } from "./pop-quiz-data";
 import { visitedCityCount, visitedCountryCount } from "./travel-data";
 import { formatPostDate, getAllPosts } from "@/lib/blog";
@@ -87,6 +88,10 @@ function SectionHeader({
   );
 }
 
+function ShowIf({ section, children }: { section: SectionId; children: ReactNode }) {
+  return sectionVisibility[section] ? children : null;
+}
+
 function SectionCard({
   id,
   title,
@@ -94,7 +99,7 @@ function SectionCard({
   action,
   children,
 }: {
-  id: string;
+  id: SectionId;
   title: string;
   icon: ReactNode;
   action?: ReactNode;
@@ -102,16 +107,18 @@ function SectionCard({
 }) {
   const headingId = `${id}-heading`;
   return (
-    <CollapsibleSection id={id} labelledBy={headingId} className="section-y">
-      <div className="mx-auto max-w-content px-gutter">
-        <div className={sectionCardClass}>
-          <SectionHeader id={headingId} icon={icon} action={action}>
-            {title}
-          </SectionHeader>
-          <CollapsibleContent className="mt-6">{children}</CollapsibleContent>
+    <ShowIf section={id}>
+      <CollapsibleSection id={id} labelledBy={headingId} className="section-y">
+        <div className="mx-auto max-w-content px-gutter">
+          <div className={sectionCardClass}>
+            <SectionHeader id={headingId} icon={icon} action={action}>
+              {title}
+            </SectionHeader>
+            <CollapsibleContent className="mt-6">{children}</CollapsibleContent>
+          </div>
         </div>
-      </div>
-    </CollapsibleSection>
+      </CollapsibleSection>
+    </ShowIf>
   );
 }
 
@@ -212,54 +219,58 @@ export default async function Home() {
           <HeroBanner />
 
           <div className="relative z-10 mx-auto grid max-w-content gap-12 px-gutter pb-4 pt-8 lg:grid-cols-2 lg:gap-16 lg:pb-section lg:pt-10">
-            <CollapsibleSection as="div" id="about" labelledBy="about-heading" className={sectionCardClass}>
-              <SectionHeader id="about-heading" icon={<UserIcon {...iconSize} />}>
-                About
-              </SectionHeader>
-              <CollapsibleContent className="mt-6">
-                <HoverImagePreview images={aboutParagraphs.map((paragraph) => paragraph.image)}>
-                  <ExpandableList
-                    className="space-y-2 text-body-md text-body"
-                    items={aboutParagraphs.map((paragraph, i) => (
-                      <p
-                        key={paragraph.text.slice(0, 24)}
-                        data-hover-index={i}
-                        className="-mx-3 cursor-default rounded-md border-l-2 border-transparent px-3 py-2 transition-[color,background-color,border-color,transform] duration-300 data-[hover-active]:translate-x-1 data-[hover-active]:border-primary data-[hover-active]:bg-surface-elevated data-[hover-active]:text-on-dark"
-                      >
-                        {paragraph.text}
-                      </p>
-                    ))}
-                  />
-                </HoverImagePreview>
-              </CollapsibleContent>
-            </CollapsibleSection>
+            <ShowIf section="about">
+              <CollapsibleSection as="div" id="about" labelledBy="about-heading" className={sectionCardClass}>
+                <SectionHeader id="about-heading" icon={<UserIcon {...iconSize} />}>
+                  About
+                </SectionHeader>
+                <CollapsibleContent className="mt-6">
+                  <HoverImagePreview images={aboutParagraphs.map((paragraph) => paragraph.image)}>
+                    <ExpandableList
+                      className="space-y-2 text-body-md text-body"
+                      items={aboutParagraphs.map((paragraph, i) => (
+                        <p
+                          key={paragraph.text.slice(0, 24)}
+                          data-hover-index={i}
+                          className="-mx-3 cursor-default rounded-md border-l-2 border-transparent px-3 py-2 transition-[color,background-color,border-color,transform] duration-300 data-[hover-active]:translate-x-1 data-[hover-active]:border-primary data-[hover-active]:bg-surface-elevated data-[hover-active]:text-on-dark"
+                        >
+                          {paragraph.text}
+                        </p>
+                      ))}
+                    />
+                  </HoverImagePreview>
+                </CollapsibleContent>
+              </CollapsibleSection>
+            </ShowIf>
 
-            <CollapsibleSection as="div" id="tiber" labelledBy="tiber-heading" className={sectionCardClass}>
-              <SectionHeader id="tiber-heading" icon={<CompassIcon {...iconSize} />}>
-                TIBER framework
-              </SectionHeader>
-              <CollapsibleContent className="mt-6">
-                <HoverImagePreview images={tiberPillars.map((pillar) => pillar.image)}>
-                  <ExpandableList
-                    as="ul"
-                    className="space-y-4"
-                    items={tiberPillars.map((item, i) => (
-                      <div
-                        key={item.key}
-                        data-hover-index={i}
-                        className="group cursor-default rounded-md border border-hairline bg-surface px-4 py-4 text-body-md text-body transition-colors duration-300 data-[hover-active]:border-primary"
-                      >
-                        <span className={hoverTitleClass + " font-medium text-on-dark"}>{item.label}</span>
-                        <span className="text-on-dark-mute"> — </span>
-                        <span className="transition-opacity duration-500 group-data-[hover-active]:opacity-70">
-                          {item.desc}
-                        </span>
-                      </div>
-                    ))}
-                  />
-                </HoverImagePreview>
-              </CollapsibleContent>
-            </CollapsibleSection>
+            <ShowIf section="tiber">
+              <CollapsibleSection as="div" id="tiber" labelledBy="tiber-heading" className={sectionCardClass}>
+                <SectionHeader id="tiber-heading" icon={<CompassIcon {...iconSize} />}>
+                  TIBER framework
+                </SectionHeader>
+                <CollapsibleContent className="mt-6">
+                  <HoverImagePreview images={tiberPillars.map((pillar) => pillar.image)}>
+                    <ExpandableList
+                      as="ul"
+                      className="space-y-4"
+                      items={tiberPillars.map((item, i) => (
+                        <div
+                          key={item.key}
+                          data-hover-index={i}
+                          className="group cursor-default rounded-md border border-hairline bg-surface px-4 py-4 text-body-md text-body transition-colors duration-300 data-[hover-active]:border-primary"
+                        >
+                          <span className={hoverTitleClass + " font-medium text-on-dark"}>{item.label}</span>
+                          <span className="text-on-dark-mute"> — </span>
+                          <span className="transition-opacity duration-500 group-data-[hover-active]:opacity-70">
+                            {item.desc}
+                          </span>
+                        </div>
+                      ))}
+                    />
+                  </HoverImagePreview>
+                </CollapsibleContent>
+              </CollapsibleSection>
+            </ShowIf>
           </div>
 
           <div className="mx-auto max-w-content px-gutter pb-4 lg:pb-section">
