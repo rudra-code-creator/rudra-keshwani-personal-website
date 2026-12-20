@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { CertificationGallery } from "@/components/CertificationGallery";
 import { CollapseToggle, CollapsibleContent, CollapsibleSection } from "@/components/CollapsibleSection";
 import { EducationGraphic } from "@/components/EducationGraphic";
 import { EducationStockImage } from "@/components/EducationStockImage";
@@ -365,27 +366,8 @@ export default async function Home() {
 
           <div className="mt-8 border-t border-hairline pt-6">
             <SubHeading icon={<DocumentIcon width={16} height={16} />}>Licenses &amp; certifications gallery</SubHeading>
-            <p className="mt-1 text-caption-md text-mute">From my LinkedIn — click any to view full size.</p>
-            <div className="mt-4 grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {certificationGallery.map((image) => (
-                <a
-                  key={image.src}
-                  href={image.src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-ring group block overflow-hidden rounded-md border border-hairline transition-colors hover:border-primary"
-                >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={image.width}
-                    height={image.height}
-                    sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-                    className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </a>
-              ))}
-            </div>
+            <p className="mt-1 text-caption-md text-mute">From my LinkedIn — click any to view it larger.</p>
+            <CertificationGallery images={certificationGallery} />
           </div>
         </SectionCard>
 
