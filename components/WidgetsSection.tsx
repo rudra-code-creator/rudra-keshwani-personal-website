@@ -248,8 +248,24 @@ const FEATURED_WIN = {
     { src: "/images/wins/shenzhen-competition-experience.png", width: 774, height: 613, alt: "LinkedIn experience entry for the 3rd place finish at the 10th China (Shenzhen) competition" },
     { src: "/images/wins/shenzhen-competition-certification.png", width: 780, height: 344, alt: "LinkedIn certification for the 3rd place finish, issued Sep 2026" },
   ],
+  logo: { src: "/images/wins/shenzhen-competition-logo.png", width: 166, height: 86, alt: "Innovation & Entrepreneurship International Competition, Shenzhen, China logo" },
   linkedin: "https://www.linkedin.com/in/rudra-keshwani/",
 };
+
+const [experienceShot, certificationShot] = FEATURED_WIN.images;
+
+function WinScreenshot({ image }: { image: (typeof FEATURED_WIN.images)[number] }) {
+  return (
+    <Image
+      src={image.src}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      sizes="(min-width: 768px) 50vw, 100vw"
+      className="h-auto w-full self-start rounded-md border border-hairline"
+    />
+  );
+}
 
 function FeaturedWin() {
   return (
@@ -261,18 +277,20 @@ function FeaturedWin() {
       </h3>
       <p className="mt-1 text-caption-md text-mute">{FEATURED_WIN.meta}</p>
       <p className="mt-3 max-w-3xl text-body-sm text-body">{FEATURED_WIN.summary}</p>
-      <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
-        {FEATURED_WIN.images.map((image) => (
-          <Image
-            key={image.src}
-            src={image.src}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            sizes="(min-width: 768px) 50vw, 100vw"
-            className="h-auto w-full rounded-md border border-hairline"
-          />
-        ))}
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <WinScreenshot image={experienceShot} />
+        <div className="flex flex-col gap-4">
+          <WinScreenshot image={certificationShot} />
+          <div className="flex min-h-28 flex-1 items-center justify-center rounded-md border border-hairline bg-white p-4">
+            <Image
+              src={FEATURED_WIN.logo.src}
+              alt={FEATURED_WIN.logo.alt}
+              width={FEATURED_WIN.logo.width}
+              height={FEATURED_WIN.logo.height}
+              className="h-auto max-h-32 w-auto max-w-full object-contain"
+            />
+          </div>
+        </div>
       </div>
       <a
         href={FEATURED_WIN.linkedin}
