@@ -66,31 +66,71 @@ function homeSectionId(href: string): string | undefined {
 }
 
 /** Nav href for the homepage section nearest the top of the viewport. */
+function sectionNearTop(): string | null {
+  const threshold = window.innerHeight * 0.3;
+  let current: string | null = null;
+  for (const item of siteNavItems) {
+    const id = homeSectionId(item.href);
+    const element = id ? document.getElementById(id) : null;
+    if (element && element.getBoundingClientRect().top <= threshold) current = item.href;
+  }
+  return current ?? siteNavItems[0]?.href ?? null;
+}
+
+/** Nav href for the innermost homepage section containing `target`, if any. */
+function sectionContaining(target: Element | null, hrefById: Map<string, string>): string | null {
+  for (let element = target; element; element = element.parentElement) {
+    const href = element.id ? hrefById.get(element.id) : undefined;
+    if (href) return href;
+  }
+  return null;
+}
+
+/**
+ * Homepage section the visitor is looking at: the one under the mouse cursor, or on touch
+ * devices (no hover) the one nearest the top of the viewport.
+ */
 function useSectionInView(enabled: boolean): string | null {
   const [href, setHref] = useState<string | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
+    const hrefById = new Map<string, string>();
+    for (const item of siteNavItems) {
+      const id = homeSectionId(item.href);
+      if (id) hrefById.set(id, item.href);
+    }
+
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    let pointer: { x: number; y: number } | null = null;
     let frame = 0;
+
     const update = () => {
       frame = 0;
-      const threshold = window.innerHeight * 0.3;
-      let current: string | null = null;
-      for (const item of siteNavItems) {
-        const id = homeSectionId(item.href);
-        const element = id ? document.getElementById(id) : null;
-        if (element && element.getBoundingClientRect().top <= threshold) current = item.href;
+      if (!canHover) {
+        setHref(sectionNearTop());
+        return;
       }
-      setHref(current ?? siteNavItems[0]?.href ?? null);
+      const hovered = pointer ? sectionContaining(document.elementFromPoint(pointer.x, pointer.y), hrefById) : null;
+      if (hovered) setHref(hovered);
+      else if (!pointer) setHref(sectionNearTop());
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      pointer = { x: event.clientX, y: event.clientY };
+      schedule();
+    };
+
     update();
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
