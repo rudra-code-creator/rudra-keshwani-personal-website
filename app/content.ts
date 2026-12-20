@@ -176,6 +176,14 @@ export const experience = [
   },
 ] as const;
 
+/** LinkedIn "Licenses & certifications" screenshots, shown in order under the education list. */
+export const certificationGallery = [
+  { src: "/images/certifications/linkedin-certifications-1.png", width: 771, height: 778, alt: "Certifications: Shenzhen competition 3rd place and BOP Industries Young Entrepreneurs Hub" },
+  { src: "/images/certifications/linkedin-certifications-2.png", width: 777, height: 804, alt: "Certifications: BSB50120 Diploma of Business, AICD China policy course, and ADB Institute cybersecurity course" },
+  { src: "/images/certifications/linkedin-certifications-3.png", width: 784, height: 826, alt: "Certifications: CyberTaipan, Certified Ethical Hacker, ECOMAN enterprise program, and Griffith University" },
+  { src: "/images/certifications/linkedin-certifications-4.png", width: 783, height: 824, alt: "Certifications: Griffith University program, Boeing 737-800 flight experience, Australian Air League 3rd place, and karate yellow belt" },
+];
+
 export const education = [
   {
     school: "🥉 3rd place — 10th China (Shenzhen) Innovation and Entrepreneurship International Competition (Australia Division)",
